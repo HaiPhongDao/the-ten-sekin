@@ -96,12 +96,14 @@
   .toast.hien{opacity:1}
   #inTrang{display:none}
   @media print{
-    @page{size:A4 portrait;margin:7mm}
+    @page{size:A4 portrait;margin:0}
     body{background:#fff}
     .app,dialog,.toast{display:none!important}
     #inTrang{display:block}
-    .to{display:grid;grid-template-columns:repeat(2,85.6mm);grid-auto-rows:54mm;gap:2mm;justify-content:center;break-after:page}
+    /* Mỗi trang A4: lưới 2×4 thẻ (225mm) cách mép trên 36mm, cách mép dưới ~36mm; cộng độ dịch trong Cài đặt */
+    .to{width:210mm;height:296mm;box-sizing:border-box;padding-top:calc(36mm + var(--dich,0mm));overflow:hidden;break-after:page}
     .to:last-child{break-after:auto}
+    .luoi{width:174.2mm;margin:0 auto;display:grid;grid-template-columns:repeat(2,85.6mm);grid-auto-rows:54mm;gap:3mm}
     .to img{width:85.6mm;height:54mm;display:block;outline:.2mm dashed #bbb}
   }
 </style>
@@ -142,7 +144,7 @@
       <button class="btn chinh" id="bTaiMot">⬇ Tải PNG thẻ này</button>
       <button class="btn chinh" id="bChiaSe" hidden>📤 Gửi Zalo / chia sẻ</button>
       <button class="btn" id="bZip">⬇ Tải PNG hàng loạt (ZIP)</button>
-      <button class="btn" id="bIn">🖨 In / lưu PDF (A4, 10 thẻ/trang)</button>
+      <button class="btn" id="bIn">🖨 In / lưu PDF (A4, 8 thẻ/trang)</button>
       <span class="sp" style="flex:1"></span>
       <button class="btn nguy" id="bXoa">Xóa người này</button>
     </div>
@@ -222,6 +224,9 @@
       <span>Khẩu hiệu</span><input type="text" id="sKhauHieu">
       <span>Chữ trước mã</span><input type="text" id="sNhanMa">
       <span>Đầu mã tự tạo</span><input type="text" id="sDauMa">
+      <span>Dịch bản in (mm)</span>
+      <span class="hang"><input type="number" id="sDichIn" step="1" min="-30" max="30" style="width:90px;padding:8px;border:1px solid var(--vien);border-radius:7px">
+        <span style="font-size:12px;color:var(--mo)">số dương = xuống dưới, âm = lên trên. Dùng khi máy in bị lệch, mất mép thẻ.</span></span>
       <span>Độ nét file PNG</span>
       <select id="sDoNet" style="padding:8px;border:1px solid var(--vien);border-radius:7px">
         <option value="1">Thường (1016×638)</option>
@@ -243,7 +248,7 @@ const SRC = { logo:"{{LOGO}}", khien:"{{KHIEN}}" };
 const W = 1016, H = 638;
 const FONT = "'Bai Jamjuree','Segoe UI',sans-serif";
 const MAC_DINH = { congTy:"CÔNG TY CP DỊCH VỤ BẢO VỆ SEKIN", web:"https://sekin.vn", khauHieu:"Trách Nhiệm - Đoàn Kết - Tận Tâm",
-                   nhanMa:"MS:", dauMa:"SS", doNet:"2" };
+                   nhanMa:"MS:", dauMa:"SS", doNet:"2", dichIn:"0" };
 const PHOTO = { x:109, y:172, w:187, h:254 };
 
 const $ = s => document.querySelector(s);
@@ -647,14 +652,15 @@ $("#bZip").onclick = async () => {
 $("#bIn").onclick = async () => {
   const list = dsXuat(); if (!list.length || !canhBaoThieu(list)) return;
   const vung = $("#inTrang"); vung.innerHTML = "";
-  let to;
+  vung.style.setProperty("--dich", `${Math.max(-30, Math.min(30, +cai.dichIn || 0))}mm`);
+  let luoi;
   for (let i=0;i<list.length;i++){
     toast(`Đang chuẩn bị bản in ${i+1}/${list.length}…`, 60000);
-    if (i % 10 === 0){ to = document.createElement("div"); to.className = "to"; vung.appendChild(to); }
-    const im = document.createElement("img"); im.src = URL.createObjectURL(await pngCua(list[i], 2)); to.appendChild(im);
+    if (i % 8 === 0){ const to = document.createElement("div"); to.className = "to"; luoi = document.createElement("div"); luoi.className = "luoi"; to.appendChild(luoi); vung.appendChild(to); }
+    const im = document.createElement("img"); im.src = URL.createObjectURL(await pngCua(list[i], 2)); luoi.appendChild(im);
     await im.decode();
   }
-  toast(`In ${list.length} thẻ: chọn khổ A4, tỉ lệ 100% (không "vừa trang"). Muốn file PDF thì chọn máy in "Lưu dưới dạng PDF".`, 6000);
+  toast(`In ${list.length} thẻ: chọn khổ A4, Lề: Mặc định hoặc Không có, Tỉ lệ: Mặc định/100% (không "vừa trang"). Muốn file PDF thì chọn máy in "Lưu dưới dạng PDF".`, 6000);
   setTimeout(() => window.print(), 300);
 };
 
@@ -675,7 +681,7 @@ $("#fileKhoiPhuc").onchange = async e => { const f = e.target.files[0]; e.target
 };
 
 /* Cài đặt */
-const oCai = { congTy:"#sCongTy", web:"#sWeb", khauHieu:"#sKhauHieu", nhanMa:"#sNhanMa", dauMa:"#sDauMa", doNet:"#sDoNet" };
+const oCai = { congTy:"#sCongTy", web:"#sWeb", khauHieu:"#sKhauHieu", nhanMa:"#sNhanMa", dauMa:"#sDauMa", doNet:"#sDoNet", dichIn:"#sDichIn" };
 function dienCai(){ for (const k in oCai) $(oCai[k]).value = cai[k]; }
 for (const k in oCai) $(oCai[k]).addEventListener("input", e => { cai[k] = e.target.value; luuCai(); veXem(); });
 $("#bCaiDat").onclick = () => { dienCai(); $("#dCaiDat").showModal(); };
