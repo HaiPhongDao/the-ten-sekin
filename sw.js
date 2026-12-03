@@ -1,7 +1,7 @@
 // Cho app chạy được khi mất mạng và cài ra màn hình chính.
 // Trang chính: lấy bản mới trên mạng trước, mất mạng thì dùng bản đã lưu.
 // Font Google: dùng bản đã lưu, cập nhật ngầm.
-const KHO = "the-ten-sekin-v6";
+const KHO = "the-ten-sekin-v7";
 const TRUOC = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
