@@ -4,3 +4,6 @@ the-da-lam/
 *.json
 # Bản offline trùng nội dung với index.html
 LamTheTenSEKIN.html
+# File thiết kế gốc giữ trên máy
+goc/
+*.psd

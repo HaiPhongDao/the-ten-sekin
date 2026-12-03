@@ -6,7 +6,7 @@
 <title>Làm thẻ tên SEKIN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,600&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --cam:#DB7621; --cam-dam:#B85E14; --nen:#F4F2EF; --the:#fff; --chu:#222; --mo:#6b6b6b; --vien:#E2DED8;
@@ -92,7 +92,7 @@
 <body>
 <div class="app">
   <header>
-    <img src="{{LOGO}}" alt="">
+    <img src="{{KHIEN}}" alt="">
     <h1>Làm thẻ tên nhân viên</h1>
     <span class="sp"></span>
     <span class="so" id="soNguoi"></span>
@@ -135,7 +135,7 @@
     </div>
     <div class="khung" id="vungSua">
       <div class="xem">
-        <canvas id="cv" width="1010" height="636"></canvas>
+        <canvas id="cv" width="1016" height="638"></canvas>
         <div class="goiy">Kéo ảnh trên thẻ để căn vị trí · lăn chuột trên ảnh để phóng to/thu nhỏ · Ctrl+V để dán ảnh vừa chụp/copy</div>
       </div>
       <div class="form">
@@ -202,9 +202,9 @@
       <span>Đầu mã tự tạo</span><input type="text" id="sDauMa">
       <span>Độ nét file PNG</span>
       <select id="sDoNet" style="padding:8px;border:1px solid var(--vien);border-radius:7px">
-        <option value="1">Thường (1010×636)</option>
-        <option value="2">Nét (2020×1272) – nên dùng để in</option>
-        <option value="3">Rất nét (3030×1908)</option>
+        <option value="1">Thường (1016×638)</option>
+        <option value="2">Nét (2032×1276) – nên dùng để in</option>
+        <option value="3">Rất nét (3048×1914)</option>
       </select>
     </div>
     <div class="nut">
@@ -217,9 +217,9 @@
 <script>
 "use strict";
 /* ====== Tài nguyên nhúng ====== */
-const SRC = { logo:"{{LOGO}}", sekin:"{{W_SEKIN}}", security:"{{W_SECURITY}}" };
-const W = 1010, H = 636;
-const FONT = "'Be Vietnam Pro','Segoe UI',sans-serif";
+const SRC = { logo:"{{LOGO}}", khien:"{{KHIEN}}" };
+const W = 1016, H = 638;
+const FONT = "'Bai Jamjuree','Segoe UI',sans-serif";
 const MAC_DINH = { congTy:"CÔNG TY CP DỊCH VỤ BẢO VỆ SEKIN", web:"https://sekin.vn", khauHieu:"Trách Nhiệm - Đoàn Kết - Tận Tâm",
                    nhanMa:"MS:", dauMa:"SS", doNet:"2" };
 const PHOTO = { x:109, y:172, w:187, h:254 };
@@ -310,26 +310,24 @@ function khungAnh(im, nv){
   return { dx: PHOTO.x + PHOTO.w/2 - dw/2 + ox, dy: PHOTO.y + PHOTO.h/2 - dh/2 + oy, dw, dh, maxX, maxY };
 }
 async function veThe(ctx, nv, S=1){
+  // Số đo lấy từ file Photoshop "Thẻ Tên.psd" (1016×638, font Bai Jamjuree)
   const anh = await anhCua(nv);
+  const DEN = "#1B1B1B", NAU = "#41322A", CAM = "#F57920";
   ctx.setTransform(S,0,0,S,0,0);
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle = "#fff"; ctx.fillRect(0,0,W,H);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.textBaseline = "alphabetic";
 
-  // Hình chìm khiên logo
-  ctx.save(); ctx.globalAlpha = 0.075; ctx.drawImage(img.logo, 582, 150, 380, 340); ctx.restore();
+  // Hình chìm khiên (độ mờ 18/255 như PSD)
+  ctx.save(); ctx.globalAlpha = 18/255; ctx.drawImage(img.khien, 634, 151, 283, 338); ctx.restore();
 
-  // Đầu thẻ: khiên + chữ SEKIN SECURITY
-  ctx.drawImage(img.logo, 62, 26, 87, 87);
-  ctx.drawImage(img.sekin, 152, 47, 136, 136 * img.sekin.naturalHeight / img.sekin.naturalWidth);
-  ctx.drawImage(img.security, 178, 85, 85, 85 * img.security.naturalHeight / img.security.naturalWidth);
-  ctx.fillStyle = "#E8762A";
-  ctx.fillRect(153, 93, 17, 2); ctx.fillRect(272, 93, 17, 2);
-
-  ctx.fillStyle = "#222"; ctx.textBaseline = "alphabetic"; ctx.textAlign = "center";
-  vuaChu(ctx, cai.congTy, 500, 28, 530);
-  ctx.fillText(cai.congTy, 658, 80);
-  ctx.fillStyle = "#949494"; ctx.fillRect(0, 123.5, W, 1.5);
+  // Đầu thẻ: logo ngang + tên công ty + đường kẻ
+  ctx.drawImage(img.logo, 70, 26, 218, 89);
+  ctx.fillStyle = DEN; ctx.textAlign = "left";
+  vuaChu(ctx, cai.congTy, 700, 29.2, W - 403 - 30);
+  ctx.fillText(cai.congTy, 403, 80);
+  ctx.fillStyle = "#939393"; ctx.fillRect(0, 124, W, 1);
 
   // Ảnh
   if (anh){
@@ -337,59 +335,58 @@ async function veThe(ctx, nv, S=1){
     ctx.save(); ctx.beginPath(); ctx.rect(PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h); ctx.clip();
     ctx.drawImage(anh, k.dx, k.dy, k.dw, k.dh); ctx.restore();
   } else if (ctx.canvas.id === "cv") { // chỉ hiện ô trống ở bản xem trước
-    ctx.fillStyle = "#f1eee9"; ctx.fillRect(PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h);
-    ctx.fillStyle = "#a8a29a"; ctx.font = `500 15px ${FONT}`; ctx.fillText("Chưa có ảnh", PHOTO.x + PHOTO.w/2, PHOTO.y + PHOTO.h/2 + 5);
+    ctx.fillStyle = "#EEEEEE"; ctx.fillRect(PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h);
+    ctx.strokeStyle = "#999"; ctx.lineWidth = 4; ctx.strokeRect(PHOTO.x+2, PHOTO.y+2, PHOTO.w-4, PHOTO.h-4);
+    ctx.fillStyle = NAU; ctx.textAlign = "center"; ctx.font = `700 29px ${FONT}`;
+    ctx.fillText("3x4", PHOTO.x + PHOTO.w/2, PHOTO.y + PHOTO.h/2 + 10);
   }
 
-  // Họ tên
-  const cx = 660;
+  const cx = 661;
+  // Họ tên: Bold 50
   const ten = vietHoa(nv.ten) || "HỌ VÀ TÊN";
-  ctx.fillStyle = nv.ten ? "#1d1d1d" : "#c9c4bd";
-  vuaChu(ctx, ten, 600, 47, 600);
-  ctx.fillText(ten, cx, 246);
+  ctx.fillStyle = nv.ten ? DEN : "#c9c4bd"; ctx.textAlign = "center";
+  vuaChu(ctx, ten, 700, 50, 610);
+  ctx.fillText(ten, cx, 244);
 
-  // Chức vụ + 2 gạch cam
+  // Chức vụ: "_ Chức Vụ _" Bold 25, gạch dưới màu cam
   const chuc = hoaDauTu(nv.chuc);
   if (chuc){
-    ctx.fillStyle = "#2a2a2a";
-    vuaChu(ctx, chuc, 500, 23, 520);
-    ctx.fillText(chuc, cx, 291);
-    const tw = ctx.measureText(chuc).width;
-    ctx.fillStyle = "#E8762A";
-    ctx.fillRect(cx - tw/2 - 20, 289, 12, 3);
-    ctx.fillRect(cx + tw/2 + 8, 289, 12, 3);
+    const giua = ` ${chuc} `;
+    const s = vuaChu(ctx, "_" + giua + "_", 700, 25, 560);
+    const wg = ctx.measureText("_").width, wc = ctx.measureText(giua).width;
+    let x = cx - (wg*2 + wc)/2;
+    ctx.textAlign = "left";
+    ctx.fillStyle = CAM; ctx.fillText("_", x, 289);
+    ctx.fillStyle = NAU; ctx.fillText(giua, x + wg, 289);
+    ctx.fillStyle = CAM; ctx.fillText("_", x + wg + wc, 289);
   }
 
-  // Mã số
+  // Mã số: "MS:" Regular 37.5 gạch chân + mã Bold 37.5
   const ma = (nv.ma || "").trim().toUpperCase();
   const nhan = cai.nhanMa || "";
-  let size = 34;
-  for (;;){
-    ctx.font = `300 ${size}px ${FONT}`; const w1 = nhan ? ctx.measureText(nhan).width : 0;
-    ctx.font = `600 ${size}px ${FONT}`; const w2 = ctx.measureText(ma).width;
-    const gap = nhan ? size*0.3 : 0;
-    if (w1 + gap + w2 <= 560 || size <= 14){
-      const x0 = 662 - (w1 + gap + w2)/2;
-      ctx.textAlign = "left"; ctx.fillStyle = "#1d1d1d";
+  for (let size = 37.5; ; size -= 0.5){
+    ctx.font = `400 ${size}px ${FONT}`;
+    const w1 = nhan ? ctx.measureText(nhan).width : 0, wsp = nhan ? ctx.measureText(" ").width : 0;
+    ctx.font = `700 ${size}px ${FONT}`; const w2 = ctx.measureText(ma).width;
+    if (w1 + wsp + w2 <= 600 || size <= 14){
+      const x0 = cx - (w1 + wsp + w2)/2;
+      ctx.textAlign = "left"; ctx.fillStyle = DEN;
       if (nhan){
-        ctx.font = `300 ${size}px ${FONT}`; ctx.fillText(nhan, x0, 413);
-        ctx.fillRect(x0 - 1, 424, w1 + 2, 1.6);
+        ctx.font = `400 ${size}px ${FONT}`; ctx.fillText(nhan, x0, 415);
+        ctx.fillRect(x0, 415 + size*0.27, w1, Math.max(1, size/37.5));
       }
-      ctx.font = `600 ${size}px ${FONT}`; ctx.fillText(ma, x0 + w1 + gap, 413);
+      ctx.font = `700 ${size}px ${FONT}`; ctx.fillText(ma, x0 + w1 + wsp, 415);
       break;
     }
-    size--;
   }
 
   // Chân thẻ
-  ctx.fillStyle = "#939393"; ctx.fillRect(0, 541, W, 3);
-  const g = ctx.createLinearGradient(0, 544, 0, H);
-  g.addColorStop(0, "#DC7620"); g.addColorStop(1, "#C97D3A");
-  ctx.fillStyle = g; ctx.fillRect(0, 544, W, H - 544);
-  ctx.textAlign = "left"; ctx.fillStyle = "#3a3a3a";
-  vuaChu(ctx, cai.web, 300, 20, 260, "italic"); ctx.fillText(cai.web, 133, 604);
-  ctx.textAlign = "center"; ctx.fillStyle = "#222";
-  vuaChu(ctx, cai.khauHieu, 600, 19, 440, "italic"); ctx.fillText(cai.khauHieu, 645, 598);
+  ctx.fillStyle = "#939393"; ctx.fillRect(0, 541, W, 4);
+  ctx.fillStyle = "#D9782D"; ctx.fillRect(0, 545, W, H - 545);
+  ctx.fillStyle = DEN; ctx.textAlign = "left";
+  vuaChu(ctx, cai.web, 300, 20.8, 270, "italic"); ctx.fillText(cai.web, 133, 603);
+  ctx.textAlign = "center";
+  vuaChu(ctx, cai.khauHieu, 600, 20.8, 450, "italic"); ctx.fillText(cai.khauHieu, 646, 598);
   ctx.textAlign = "left";
 }
 
@@ -657,10 +654,10 @@ document.querySelectorAll("[data-dong]").forEach(b => b.onclick = () => b.closes
 
 /* ====== Khởi động ====== */
 (async () => {
-  [img.logo, img.sekin, img.security] = await Promise.all([taiAnh(SRC.logo), taiAnh(SRC.sekin), taiAnh(SRC.security)]);
+  [img.logo, img.khien] = await Promise.all([taiAnh(SRC.logo), taiAnh(SRC.khien)]);
   cv.width = W * 2; cv.height = H * 2; // xem trước nét
   try { await Promise.race([
-    Promise.all(["300","500","600","italic 300","italic 600"].map(w => document.fonts.load(`${w} 20px 'Be Vietnam Pro'`, "ẠĂÂĐÊÔƠƯ"))),
+    Promise.all(["300","400","700","italic 300","italic 600"].map(w => document.fonts.load(`${w} 20px 'Bai Jamjuree'`, "ẠĂÂĐÊÔƠƯ"))),
     new Promise(r => setTimeout(r, 2500)) ]); } catch {}
   ds = (await DB.tatCa()).sort((a,b) => b.tao - a.tao);
   chonId = ds[0]?.id || null;
