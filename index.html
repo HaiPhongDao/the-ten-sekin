@@ -46,8 +46,14 @@
   .chan{padding:10px 12px;border-top:1px solid var(--vien);font-size:12px;color:var(--mo);display:flex;justify-content:space-between;align-items:center}
   main{overflow:auto;padding:18px 22px;display:flex;flex-direction:column;gap:16px;min-height:0}
   .thanhcu{display:flex;gap:8px;flex-wrap:wrap}
-  .khung{display:grid;grid-template-columns:minmax(380px,1fr) 340px;gap:18px;align-items:start}
+  .khung{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
   @media (max-width:1180px){ .khung{grid-template-columns:1fr} .app{grid-template-columns:290px 1fr} }
+  @media (max-width:760px){ /* điện thoại: xếp dọc */
+    .app{grid-template-columns:1fr;grid-template-rows:auto auto auto;height:auto;min-height:100vh}
+    header{grid-column:1;padding:10px 12px;flex-wrap:wrap} header h1{font-size:15px} header .so{display:none}
+    aside{border-right:none;border-bottom:1px solid var(--vien)} .ds{max-height:38vh}
+    main{overflow:visible;padding:12px} .khung{min-width:0} .xem,.form{padding:12px}
+  }
   .xem{background:#fff;border:1px solid var(--vien);border-radius:12px;padding:16px}
   .xem canvas{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.12);background:#fff}
   .xem .goiy{font-size:12px;color:var(--mo);margin-top:10px}
