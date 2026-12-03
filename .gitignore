@@ -1,0 +1,6 @@
+# Thẻ đã xuất có ảnh + tên nhân viên thật: không đưa lên mạng
+the-da-lam/
+*.png
+*.json
+# Bản offline trùng nội dung với index.html
+LamTheTenSEKIN.html

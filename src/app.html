@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Làm thẻ tên SEKIN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cam:#DB7621; --cam-dam:#B85E14; --nen:#F4F2EF; --the:#fff; --chu:#222; --mo:#6b6b6b; --vien:#E2DED8;
+    --font:'Be Vietnam Pro','Segoe UI',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:var(--font);background:var(--nen);color:var(--chu);font-size:14px}
+  button,input,select,textarea{font:inherit}
+  .app{display:grid;grid-template-columns:330px 1fr;grid-template-rows:56px 1fr;height:100vh}
+  header{grid-column:1/3;display:flex;align-items:center;gap:12px;padding:0 18px;background:#2B2B2B;color:#fff}
+  header img{height:34px}
+  header h1{font-size:17px;font-weight:600;margin:0;letter-spacing:.2px}
+  header .sp{flex:1}
+  header .so{font-size:13px;color:#cfcfcf}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--vien);background:#fff;color:var(--chu);
+       padding:7px 12px;border-radius:7px;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:#bbb;background:#fafafa}
+  .btn.chinh{background:var(--cam);border-color:var(--cam);color:#fff;font-weight:600}
+  .btn.chinh:hover{background:var(--cam-dam)}
+  .btn.toi{background:#3a3a3a;border-color:#555;color:#fff}
+  .btn.toi:hover{background:#474747}
+  .btn.nguy{color:#b3261e}
+  .btn:disabled{opacity:.45;cursor:default}
+  aside{background:#fff;border-right:1px solid var(--vien);display:flex;flex-direction:column;min-height:0}
+  .tim{padding:12px;border-bottom:1px solid var(--vien);display:flex;flex-direction:column;gap:8px}
+  .tim input{width:100%;padding:8px 10px;border:1px solid var(--vien);border-radius:7px}
+  .hang{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .ds{flex:1;overflow:auto;min-height:0}
+  .muc{display:grid;grid-template-columns:20px 38px 1fr;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid #f0eeea;cursor:pointer}
+  .muc:hover{background:#faf8f5}
+  .muc.chon{background:#FFF1E4}
+  .muc .anh{width:38px;height:50px;border-radius:4px;background:#eee center/cover no-repeat;display:grid;place-items:center;color:#aaa;font-size:18px}
+  .muc .ten{font-weight:600;font-size:13px;line-height:1.25}
+  .muc .phu{font-size:12px;color:var(--mo)}
+  .muc .canh{color:#b3261e;font-size:11px}
+  .chan{padding:10px 12px;border-top:1px solid var(--vien);font-size:12px;color:var(--mo);display:flex;justify-content:space-between;align-items:center}
+  main{overflow:auto;padding:18px 22px;display:flex;flex-direction:column;gap:16px;min-height:0}
+  .thanhcu{display:flex;gap:8px;flex-wrap:wrap}
+  .khung{display:grid;grid-template-columns:minmax(380px,1fr) 340px;gap:18px;align-items:start}
+  @media (max-width:1180px){ .khung{grid-template-columns:1fr} .app{grid-template-columns:290px 1fr} }
+  .xem{background:#fff;border:1px solid var(--vien);border-radius:12px;padding:16px}
+  .xem canvas{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.12);background:#fff}
+  .xem .goiy{font-size:12px;color:var(--mo);margin-top:10px}
+  .form{background:#fff;border:1px solid var(--vien);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .form label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mo);font-weight:500}
+  .form input[type=text]{padding:9px 10px;border:1px solid var(--vien);border-radius:7px;font-size:14px;color:var(--chu)}
+  .form input[type=text]:focus,.tim input:focus,textarea:focus{outline:2px solid #F3B37C;border-color:var(--cam)}
+  .ma{display:flex;gap:6px}.ma input{flex:1}
+  .canhbao{color:#b3261e;font-size:12px;min-height:0}
+  .anhbox{border:1.5px dashed #d4cfc8;border-radius:9px;padding:12px;text-align:center;color:var(--mo);font-size:12px;cursor:pointer}
+  .anhbox:hover,.anhbox.keo{border-color:var(--cam);background:#FFF7F0}
+  input[type=range]{width:100%;accent-color:var(--cam)}
+  .trong{display:grid;place-items:center;text-align:center;color:var(--mo);padding:60px 20px;background:#fff;border:1px dashed var(--vien);border-radius:12px}
+  dialog{border:none;border-radius:12px;padding:0;width:min(720px,94vw);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(0,0,0,.4)}
+  .dlg{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+  .dlg h2{margin:0;font-size:17px}
+  .dlg p{margin:0;color:var(--mo);font-size:13px;line-height:1.5}
+  .dlg textarea{width:100%;min-height:220px;padding:10px;border:1px solid var(--vien);border-radius:8px;font-family:Consolas,monospace;font-size:13px}
+  .dlg .kq{font-size:13px;max-height:180px;overflow:auto;background:#faf8f5;border-radius:8px;padding:8px 10px}
+  .dlg .kq table{border-collapse:collapse;width:100%}
+  .dlg .kq td{padding:3px 6px;border-bottom:1px solid #eee}
+  .dlg .nut{display:flex;justify-content:flex-end;gap:8px}
+  .dlg .cai{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;align-items:center}
+  .dlg .cai input[type=text]{padding:8px 10px;border:1px solid var(--vien);border-radius:7px}
+  code{background:#f1eee9;padding:1px 5px;border-radius:4px;font-size:12px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2B2B2B;color:#fff;padding:10px 16px;border-radius:8px;
+         font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80vw;z-index:9}
+  .toast.hien{opacity:1}
+  #inTrang{display:none}
+  @media print{
+    @page{size:A4 portrait;margin:7mm}
+    body{background:#fff}
+    .app,dialog,.toast{display:none!important}
+    #inTrang{display:block}
+    .to{display:grid;grid-template-columns:repeat(2,85.6mm);grid-auto-rows:54mm;gap:2mm;justify-content:center;break-after:page}
+    .to:last-child{break-after:auto}
+    .to img{width:85.6mm;height:54mm;display:block;outline:.2mm dashed #bbb}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <img src="{{LOGO}}" alt="">
+    <h1>Làm thẻ tên nhân viên</h1>
+    <span class="sp"></span>
+    <span class="so" id="soNguoi"></span>
+    <button class="btn toi" id="bCaiDat">⚙ Cài đặt thẻ</button>
+  </header>
+
+  <aside>
+    <div class="tim">
+      <div class="hang">
+        <button class="btn chinh" id="bThem">＋ Thêm người</button>
+        <button class="btn" id="bNhap">Nhập danh sách</button>
+        <button class="btn" id="bAnhLoat">Ảnh hàng loạt</button>
+      </div>
+      <input type="text" id="oTim" placeholder="Tìm tên / mã số / chức vụ…">
+      <div class="hang" style="font-size:12px;color:var(--mo)">
+        <label style="display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap"><input type="checkbox" id="cTatCa"> Chọn tất cả</label>
+        <span id="soChon"></span>
+      </div>
+    </div>
+    <div class="ds" id="ds"></div>
+    <div class="chan">
+      <span>Dữ liệu lưu trong trình duyệt này</span>
+      <span class="hang"><button class="btn" id="bSaoLuu" title="Lưu toàn bộ danh sách + ảnh ra file">Sao lưu</button><button class="btn" id="bKhoiPhuc">Khôi phục</button></span>
+    </div>
+  </aside>
+
+  <main>
+    <div class="thanhcu">
+      <button class="btn chinh" id="bTaiMot">⬇ Tải PNG thẻ này</button>
+      <button class="btn" id="bZip">⬇ Tải PNG hàng loạt (ZIP)</button>
+      <button class="btn" id="bIn">🖨 In / lưu PDF (A4, 10 thẻ/trang)</button>
+      <span class="sp" style="flex:1"></span>
+      <button class="btn nguy" id="bXoa">Xóa người này</button>
+    </div>
+    <div id="vungTrong" class="trong">
+      <div>
+        <div style="font-size:16px;font-weight:600;color:var(--chu);margin-bottom:6px">Chưa có ai trong danh sách</div>
+        Bấm <b>＋ Thêm người</b> để làm từng thẻ, hoặc <b>Nhập danh sách</b> để dán cả loạt từ Excel / Zalo.
+      </div>
+    </div>
+    <div class="khung" id="vungSua">
+      <div class="xem">
+        <canvas id="cv" width="1010" height="636"></canvas>
+        <div class="goiy">Kéo ảnh trên thẻ để căn vị trí · lăn chuột trên ảnh để phóng to/thu nhỏ · Ctrl+V để dán ảnh vừa chụp/copy</div>
+      </div>
+      <div class="form">
+        <label>Họ và tên
+          <input type="text" id="fTen" placeholder="VD: Nguyễn Văn An" autocomplete="off">
+        </label>
+        <label>Chức vụ
+          <input type="text" id="fChuc" list="dsChuc" placeholder="VD: Nhân Viên Bảo Vệ" autocomplete="off">
+          <datalist id="dsChuc">
+            <option>Nhân Viên Bảo Vệ</option><option>Ca Trưởng Bảo Vệ</option><option>Đội Trưởng Bảo Vệ</option>
+            <option>Mục Tiêu Trưởng</option><option>Giám Sát Bảo Vệ</option><option>Nhân Viên Bảo Vệ Thời Vụ</option>
+          </datalist>
+        </label>
+        <label>Mã số
+          <span class="ma"><input type="text" id="fMa" placeholder="VD: SS-NVA-1234" autocomplete="off">
+          <button class="btn" id="bTaoMa" title="Tạo mã theo chữ cái đầu của tên + 4 số">Tự tạo</button></span>
+          <span class="canhbao" id="cbMa"></span>
+        </label>
+        <div class="anhbox" id="oAnh">Bấm để chọn ảnh, hoặc kéo thả ảnh vào đây</div>
+        <label>Phóng to ảnh
+          <input type="range" id="fZoom" min="1" max="3" step="0.01" value="1">
+        </label>
+        <div class="hang">
+          <button class="btn" id="bCanGiua">Căn giữa ảnh</button>
+          <button class="btn" id="bXoaAnh">Bỏ ảnh</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="inTrang"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileAnh" accept="image/*" hidden>
+<input type="file" id="fileAnhLoat" accept="image/*" multiple hidden>
+<input type="file" id="fileKhoiPhuc" accept=".json,application/json" hidden>
+<input type="file" id="fileDs" accept=".csv,.txt,text/plain,text/csv" hidden>
+
+<dialog id="dNhap">
+  <div class="dlg">
+    <h2>Nhập danh sách nhân viên</h2>
+    <p>Mỗi người một dòng, theo thứ tự <b>Họ tên – Chức vụ – Mã số</b>. Dán được cả 3 kiểu:<br>
+      • Copy 3 cột từ Excel / Google Sheets rồi dán vào đây<br>
+      • Kiểu gạch ngang như Zalo: <code>Nguyễn Triệu Minh Đoàn-Ca trưởng bảo vệ-SS-NTMD-9718</code><br>
+      • File CSV / TXT (dấu phẩy hoặc chấm phẩy). Để trống mã số thì app tự tạo.</p>
+    <textarea id="tNhap" placeholder="Nguyễn Văn An-Nhân viên bảo vệ-SS-NVA-1234&#10;Trần Thị Bình	Ca trưởng bảo vệ	SS-TTB-5678"></textarea>
+    <div class="kq" id="kqNhap"></div>
+    <div class="nut">
+      <button class="btn" id="bMoFileDs" style="margin-right:auto">Mở file CSV/TXT…</button>
+      <button class="btn" data-dong>Hủy</button>
+      <button class="btn chinh" id="bXacNhanNhap">Thêm vào danh sách</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dCaiDat">
+  <div class="dlg">
+    <h2>Cài đặt thẻ</h2>
+    <div class="cai">
+      <span>Tên công ty</span><input type="text" id="sCongTy">
+      <span>Website</span><input type="text" id="sWeb">
+      <span>Khẩu hiệu</span><input type="text" id="sKhauHieu">
+      <span>Chữ trước mã</span><input type="text" id="sNhanMa">
+      <span>Đầu mã tự tạo</span><input type="text" id="sDauMa">
+      <span>Độ nét file PNG</span>
+      <select id="sDoNet" style="padding:8px;border:1px solid var(--vien);border-radius:7px">
+        <option value="1">Thường (1010×636)</option>
+        <option value="2">Nét (2020×1272) – nên dùng để in</option>
+        <option value="3">Rất nét (3030×1908)</option>
+      </select>
+    </div>
+    <div class="nut">
+      <button class="btn" id="bMacDinh" style="margin-right:auto">Về mặc định</button>
+      <button class="btn chinh" data-dong>Xong</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+/* ====== Tài nguyên nhúng ====== */
+const SRC = { logo:"{{LOGO}}", sekin:"{{W_SEKIN}}", security:"{{W_SECURITY}}" };
+const W = 1010, H = 636;
+const FONT = "'Be Vietnam Pro','Segoe UI',sans-serif";
+const MAC_DINH = { congTy:"CÔNG TY CP DỊCH VỤ BẢO VỆ SEKIN", web:"https://sekin.vn", khauHieu:"Trách Nhiệm - Đoàn Kết - Tận Tâm",
+                   nhanMa:"MS:", dauMa:"SS", doNet:"2" };
+const PHOTO = { x:109, y:172, w:187, h:254 };
+
+const $ = s => document.querySelector(s);
+const img = {};
+function taiAnh(src){ return new Promise((ok,loi)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=loi; i.src=src; }); }
+
+/* ====== Cài đặt ====== */
+let cai = Object.assign({}, MAC_DINH, JSON.parse(localStorage.getItem("sekin-cai") || "{}"));
+function luuCai(){ localStorage.setItem("sekin-cai", JSON.stringify(cai)); }
+
+/* ====== Lưu trữ IndexedDB ====== */
+const DB = (()=>{
+  let dbp;
+  function mo(){ return dbp ||= new Promise((ok,loi)=>{
+    const r = indexedDB.open("sekin-the-ten", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("nv", { keyPath:"id" });
+    r.onsuccess = () => ok(r.result); r.onerror = () => loi(r.error);
+  }); }
+  async function tx(mode, fn){ const db = await mo(); return new Promise((ok,loi)=>{
+    const t = db.transaction("nv", mode); const st = t.objectStore("nv"); const kq = fn(st);
+    t.oncomplete = () => ok(kq && kq.result); t.onerror = () => loi(t.error);
+  }); }
+  return {
+    tatCa: () => tx("readonly", st => st.getAll()),
+    luu: nv => tx("readwrite", st => st.put(nv)),
+    xoa: id => tx("readwrite", st => st.delete(id)),
+  };
+})();
+
+/* ====== Dữ liệu ====== */
+let ds = [];           // danh sách nhân viên
+let chonId = null;     // người đang sửa
+const tick = new Set();// người được đánh dấu để xuất/in
+const anhCache = new Map(); // id -> {src, im}
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function boDau(s){ return (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D"); }
+function chuan(s){ return boDau(s).toLowerCase().replace(/[^a-z0-9]/g,""); }
+function vietHoa(s){ return (s||"").trim().replace(/\s+/g," ").toLocaleUpperCase("vi"); }
+function hoaDauTu(s){ return (s||"").trim().replace(/\s+/g," ").toLocaleLowerCase("vi")
+  .replace(/(^|\s)(\S)/g, (m,a,b)=>a + b.toLocaleUpperCase("vi")); }
+function taoMa(ten){
+  const tat = boDau(ten).trim().split(/\s+/).filter(Boolean).map(w=>w[0]).join("").toUpperCase().replace(/[^A-Z]/g,"") || "NV";
+  const daDung = new Set(ds.map(n=>n.ma));
+  for (let i=0;i<200;i++){
+    const ma = `${cai.dauMa ? cai.dauMa + "-" : ""}${tat}-${String(Math.floor(1000+Math.random()*9000))}`;
+    if (!daDung.has(ma)) return ma;
+  }
+  return `${cai.dauMa}-${tat}-${Date.now()%10000}`;
+}
+function nvMoi(o={}){ return Object.assign({ id:uid(), ten:"", chuc:"Nhân Viên Bảo Vệ", ma:"", anh:null, zoom:1, ox:0, oy:0, tao:Date.now() }, o); }
+async function anhCua(nv){
+  if (!nv.anh) return null;
+  const c = anhCache.get(nv.id);
+  if (c && c.src === nv.anh) return c.im;
+  const im = await taiAnh(nv.anh); anhCache.set(nv.id, { src:nv.anh, im }); return im;
+}
+const henLuu = new Map();
+function luuSau(nv){ clearTimeout(henLuu.get(nv.id)); henLuu.set(nv.id, setTimeout(()=>DB.luu(nv), 300)); }
+
+/* Thu nhỏ ảnh về tối đa 1100px, JPEG */
+async function docAnh(file){
+  const url = URL.createObjectURL(file);
+  try{
+    const im = await taiAnh(url);
+    const k = Math.min(1, 1100 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth*k); c.height = Math.round(im.naturalHeight*k);
+    const x = c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height);
+    return c.toDataURL("image/jpeg", 0.92);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/* ====== Vẽ thẻ ====== */
+function vuaChu(ctx, text, weight, size, maxW, italic=""){
+  let s = size;
+  do { ctx.font = `${italic} ${weight} ${s}px ${FONT}`; if (ctx.measureText(text).width <= maxW) break; s -= 1; } while (s > 8);
+  return s;
+}
+function khungAnh(im, nv){
+  const base = Math.max(PHOTO.w / im.naturalWidth, PHOTO.h / im.naturalHeight);
+  const s = base * (nv.zoom || 1);
+  const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+  const maxX = (dw - PHOTO.w) / 2, maxY = (dh - PHOTO.h) / 2;
+  const ox = Math.max(-maxX, Math.min(maxX, (nv.ox||0) * PHOTO.w));
+  const oy = Math.max(-maxY, Math.min(maxY, (nv.oy||0) * PHOTO.h));
+  return { dx: PHOTO.x + PHOTO.w/2 - dw/2 + ox, dy: PHOTO.y + PHOTO.h/2 - dh/2 + oy, dw, dh, maxX, maxY };
+}
+async function veThe(ctx, nv, S=1){
+  const anh = await anhCua(nv);
+  ctx.setTransform(S,0,0,S,0,0);
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = "#fff"; ctx.fillRect(0,0,W,H);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+
+  // Hình chìm khiên logo
+  ctx.save(); ctx.globalAlpha = 0.075; ctx.drawImage(img.logo, 582, 150, 380, 340); ctx.restore();
+
+  // Đầu thẻ: khiên + chữ SEKIN SECURITY
+  ctx.drawImage(img.logo, 62, 26, 87, 87);
+  ctx.drawImage(img.sekin, 152, 47, 136, 136 * img.sekin.naturalHeight / img.sekin.naturalWidth);
+  ctx.drawImage(img.security, 178, 85, 85, 85 * img.security.naturalHeight / img.security.naturalWidth);
+  ctx.fillStyle = "#E8762A";
+  ctx.fillRect(153, 93, 17, 2); ctx.fillRect(272, 93, 17, 2);
+
+  ctx.fillStyle = "#222"; ctx.textBaseline = "alphabetic"; ctx.textAlign = "center";
+  vuaChu(ctx, cai.congTy, 500, 28, 530);
+  ctx.fillText(cai.congTy, 658, 80);
+  ctx.fillStyle = "#949494"; ctx.fillRect(0, 123.5, W, 1.5);
+
+  // Ảnh
+  if (anh){
+    const k = khungAnh(anh, nv);
+    ctx.save(); ctx.beginPath(); ctx.rect(PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h); ctx.clip();
+    ctx.drawImage(anh, k.dx, k.dy, k.dw, k.dh); ctx.restore();
+  } else if (ctx.canvas.id === "cv") { // chỉ hiện ô trống ở bản xem trước
+    ctx.fillStyle = "#f1eee9"; ctx.fillRect(PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h);
+    ctx.fillStyle = "#a8a29a"; ctx.font = `500 15px ${FONT}`; ctx.fillText("Chưa có ảnh", PHOTO.x + PHOTO.w/2, PHOTO.y + PHOTO.h/2 + 5);
+  }
+
+  // Họ tên
+  const cx = 660;
+  const ten = vietHoa(nv.ten) || "HỌ VÀ TÊN";
+  ctx.fillStyle = nv.ten ? "#1d1d1d" : "#c9c4bd";
+  vuaChu(ctx, ten, 600, 47, 600);
+  ctx.fillText(ten, cx, 246);
+
+  // Chức vụ + 2 gạch cam
+  const chuc = hoaDauTu(nv.chuc);
+  if (chuc){
+    ctx.fillStyle = "#2a2a2a";
+    vuaChu(ctx, chuc, 500, 23, 520);
+    ctx.fillText(chuc, cx, 291);
+    const tw = ctx.measureText(chuc).width;
+    ctx.fillStyle = "#E8762A";
+    ctx.fillRect(cx - tw/2 - 20, 289, 12, 3);
+    ctx.fillRect(cx + tw/2 + 8, 289, 12, 3);
+  }
+
+  // Mã số
+  const ma = (nv.ma || "").trim().toUpperCase();
+  const nhan = cai.nhanMa || "";
+  let size = 34;
+  for (;;){
+    ctx.font = `300 ${size}px ${FONT}`; const w1 = nhan ? ctx.measureText(nhan).width : 0;
+    ctx.font = `600 ${size}px ${FONT}`; const w2 = ctx.measureText(ma).width;
+    const gap = nhan ? size*0.3 : 0;
+    if (w1 + gap + w2 <= 560 || size <= 14){
+      const x0 = 662 - (w1 + gap + w2)/2;
+      ctx.textAlign = "left"; ctx.fillStyle = "#1d1d1d";
+      if (nhan){
+        ctx.font = `300 ${size}px ${FONT}`; ctx.fillText(nhan, x0, 413);
+        ctx.fillRect(x0 - 1, 424, w1 + 2, 1.6);
+      }
+      ctx.font = `600 ${size}px ${FONT}`; ctx.fillText(ma, x0 + w1 + gap, 413);
+      break;
+    }
+    size--;
+  }
+
+  // Chân thẻ
+  ctx.fillStyle = "#939393"; ctx.fillRect(0, 541, W, 3);
+  const g = ctx.createLinearGradient(0, 544, 0, H);
+  g.addColorStop(0, "#DC7620"); g.addColorStop(1, "#C97D3A");
+  ctx.fillStyle = g; ctx.fillRect(0, 544, W, H - 544);
+  ctx.textAlign = "left"; ctx.fillStyle = "#3a3a3a";
+  vuaChu(ctx, cai.web, 300, 20, 260, "italic"); ctx.fillText(cai.web, 133, 604);
+  ctx.textAlign = "center"; ctx.fillStyle = "#222";
+  vuaChu(ctx, cai.khauHieu, 600, 19, 440, "italic"); ctx.fillText(cai.khauHieu, 645, 598);
+  ctx.textAlign = "left";
+}
+
+async function pngCua(nv, S){
+  const c = document.createElement("canvas"); c.width = W*S; c.height = H*S;
+  await veThe(c.getContext("2d"), nv, S);
+  return new Promise(ok => c.toBlob(ok, "image/png"));
+}
+function tenFile(nv){
+  const t = `${(nv.ma||"").trim() || "chua-co-ma"} - ${vietHoa(nv.ten) || "chua-co-ten"}`;
+  return t.replace(/[\\/:*?"<>|]/g, "_") + ".png";
+}
+function taiXuong(blob, ten){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = ten;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+
+/* ====== ZIP (không nén, không cần thư viện) ====== */
+const CRC = (()=>{ const t = new Uint32Array(256); for (let n=0;n<256;n++){ let c=n; for (let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(b){ let c = 0xFFFFFFFF; for (let i=0;i<b.length;i++) c = CRC[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+async function taoZip(files){ // [{ten, blob}]
+  const enc = new TextEncoder(); const phan = []; const muc = []; let off = 0;
+  const d = new Date(); const tg = ((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1)) & 0xFFFF;
+  const ng = (((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate()) & 0xFFFF;
+  const daTen = new Set();
+  for (const f of files){
+    let ten = f.ten, i = 2; while (daTen.has(ten)) ten = f.ten.replace(/\.png$/, ` (${i++}).png`); daTen.add(ten);
+    const data = new Uint8Array(await f.blob.arrayBuffer()); const tn = enc.encode(ten); const crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true);
+    h.setUint16(10,tg,true); h.setUint16(12,ng,true); h.setUint32(14,crc,true); h.setUint32(18,data.length,true);
+    h.setUint32(22,data.length,true); h.setUint16(26,tn.length,true); h.setUint16(28,0,true);
+    phan.push(h, tn, data); muc.push({ tn, crc, n:data.length, off }); off += 30 + tn.length + data.length;
+  }
+  const dau = off; let co = 0;
+  for (const m of muc){
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true);
+    c.setUint16(10,0,true); c.setUint16(12,tg,true); c.setUint16(14,ng,true); c.setUint32(16,m.crc,true);
+    c.setUint32(20,m.n,true); c.setUint32(24,m.n,true); c.setUint16(28,m.tn.length,true);
+    c.setUint32(42,m.off,true); phan.push(c, m.tn); co += 46 + m.tn.length;
+  }
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,muc.length,true); e.setUint16(10,muc.length,true);
+  e.setUint32(12,co,true); e.setUint32(16,dau,true); phan.push(e);
+  return new Blob(phan, { type:"application/zip" });
+}
+
+/* ====== Giao diện ====== */
+const cv = $("#cv"), cx2d = cv.getContext("2d");
+function toast(t, ms=2600){ const e=$("#toast"); e.textContent=t; e.classList.add("hien"); clearTimeout(toast.h); toast.h=setTimeout(()=>e.classList.remove("hien"), ms); }
+function nvChon(){ return ds.find(n=>n.id===chonId) || null; }
+function locDs(){
+  const q = chuan($("#oTim").value);
+  return q ? ds.filter(n => chuan(n.ten+n.ma+n.chuc).includes(q)) : ds;
+}
+function trungMa(nv){ const m = (nv.ma||"").trim().toUpperCase(); return m && ds.some(o => o.id!==nv.id && (o.ma||"").trim().toUpperCase()===m); }
+
+function veDs(){
+  const box = $("#ds"); const list = locDs();
+  box.innerHTML = "";
+  for (const nv of list){
+    const d = document.createElement("div"); d.className = "muc" + (nv.id===chonId ? " chon" : "");
+    const loi = [!nv.anh && "chưa có ảnh", !(nv.ma||"").trim() && "chưa có mã", trungMa(nv) && "trùng mã"].filter(Boolean).join(" · ");
+    d.innerHTML = `<input type="checkbox" ${tick.has(nv.id)?"checked":""}>
+      <div class="anh" style="${nv.anh?`background-image:url(${nv.anh})`:""}">${nv.anh?"":"👤"}</div>
+      <div><div class="ten"></div><div class="phu"></div>${loi?`<div class="canh">⚠ ${loi}</div>`:""}</div>`;
+    d.querySelector(".ten").textContent = vietHoa(nv.ten) || "(chưa có tên)";
+    d.querySelector(".phu").textContent = `${(nv.ma||"").toUpperCase()}${nv.ma&&nv.chuc?" · ":""}${hoaDauTu(nv.chuc)}`;
+    const cb = d.querySelector("input");
+    cb.onclick = e => { e.stopPropagation(); cb.checked ? tick.add(nv.id) : tick.delete(nv.id); capNhatDem(); };
+    d.onclick = () => chon(nv.id);
+    box.appendChild(d);
+  }
+  capNhatDem();
+}
+function capNhatDem(){
+  $("#soNguoi").textContent = `${ds.length} người`;
+  $("#soChon").textContent = tick.size ? `· đã chọn ${tick.size} người` : "· chưa chọn ai (xuất/in = tất cả)";
+  $("#cTatCa").checked = ds.length>0 && tick.size === ds.length;
+  const co = ds.length > 0;
+  $("#vungTrong").style.display = co ? "none" : "";
+  $("#vungSua").style.display = co ? "" : "none";
+  for (const id of ["#bTaiMot","#bZip","#bIn","#bXoa"]) $(id).disabled = !co;
+}
+async function veXem(){ const nv = nvChon(); if (nv) await veThe(cx2d, nv, cv.width / W); }
+function dienForm(){
+  const nv = nvChon(); if (!nv) return;
+  $("#fTen").value = nv.ten; $("#fChuc").value = nv.chuc; $("#fMa").value = nv.ma; $("#fZoom").value = nv.zoom || 1;
+  $("#cbMa").textContent = trungMa(nv) ? "⚠ Mã này đã có người dùng" : "";
+  $("#oAnh").textContent = nv.anh ? "Đã có ảnh · bấm hoặc kéo thả để đổi ảnh khác" : "Bấm để chọn ảnh, hoặc kéo thả ảnh vào đây";
+}
+function chon(id){ chonId = id; dienForm(); veDs(); veXem(); }
+function suaChon(fn){ const nv = nvChon(); if (!nv) return; fn(nv); luuSau(nv); veXem(); veDsNhe(nv); }
+let henDs; function veDsNhe(){ clearTimeout(henDs); henDs = setTimeout(veDs, 250); }
+
+$("#fTen").oninput = e => suaChon(nv => nv.ten = e.target.value);
+$("#fChuc").oninput = e => suaChon(nv => nv.chuc = e.target.value);
+$("#fMa").oninput = e => suaChon(nv => { nv.ma = e.target.value.toUpperCase(); $("#cbMa").textContent = trungMa(nv) ? "⚠ Mã này đã có người dùng" : ""; });
+$("#fMa").onblur = () => dienForm();
+$("#fZoom").oninput = e => suaChon(nv => nv.zoom = +e.target.value);
+$("#bTaoMa").onclick = () => { const nv = nvChon(); if (!nv) return; if (!nv.ten.trim()){ toast("Nhập họ tên trước rồi mới tạo mã"); return; }
+  suaChon(n => n.ma = taoMa(n.ten)); dienForm(); };
+$("#bCanGiua").onclick = () => { suaChon(nv => { nv.ox = 0; nv.oy = 0; nv.zoom = 1; }); dienForm(); };
+$("#bXoaAnh").onclick = () => { suaChon(nv => { nv.anh = null; }); dienForm(); veDs(); };
+
+async function datAnh(nv, file){
+  nv.anh = await docAnh(file); nv.zoom = 1; nv.ox = 0; nv.oy = 0;
+  await DB.luu(nv);
+}
+$("#oAnh").onclick = () => $("#fileAnh").click();
+$("#fileAnh").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; const nv = nvChon(); if (!f || !nv) return;
+  await datAnh(nv, f); dienForm(); veDs(); veXem(); };
+for (const el of [$("#oAnh"), cv]){
+  el.addEventListener("dragover", e => { e.preventDefault(); $("#oAnh").classList.add("keo"); });
+  el.addEventListener("dragleave", () => $("#oAnh").classList.remove("keo"));
+  el.addEventListener("drop", async e => { e.preventDefault(); $("#oAnh").classList.remove("keo");
+    const f = [...e.dataTransfer.files].find(f => f.type.startsWith("image/")); const nv = nvChon();
+    if (f && nv){ await datAnh(nv, f); dienForm(); veDs(); veXem(); } });
+}
+document.addEventListener("paste", async e => {
+  if (document.querySelector("dialog[open]")) return;
+  const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith("image/")); const nv = nvChon();
+  if (f && nv){ e.preventDefault(); await datAnh(nv, f); dienForm(); veDs(); veXem(); toast("Đã dán ảnh vào thẻ của " + (vietHoa(nv.ten) || "người này")); }
+});
+
+/* Kéo / lăn chuột để căn ảnh trên thẻ */
+function toaDo(e){ const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * W / r.width, y:(e.clientY - r.top) * H / r.height, k: W / r.width }; }
+function trongAnh(p){ return p.x>=PHOTO.x && p.x<=PHOTO.x+PHOTO.w && p.y>=PHOTO.y && p.y<=PHOTO.y+PHOTO.h; }
+let keo = null;
+cv.addEventListener("pointerdown", e => { const nv = nvChon(); const p = toaDo(e);
+  if (!nv?.anh || !trongAnh(p)) return; keo = { p, ox:nv.ox||0, oy:nv.oy||0 }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", async e => { const p = toaDo(e); cv.style.cursor = (nvChon()?.anh && trongAnh(p)) ? (keo ? "grabbing" : "grab") : "default";
+  if (!keo) return; const nv = nvChon(); const im = await anhCua(nv); if (!im) return;
+  nv.ox = keo.ox + (p.x - keo.p.x) / PHOTO.w; nv.oy = keo.oy + (p.y - keo.p.y) / PHOTO.h;
+  const k = khungAnh(im, nv); // giữ trong giới hạn
+  nv.ox = Math.max(-k.maxX, Math.min(k.maxX, nv.ox*PHOTO.w)) / PHOTO.w; nv.oy = Math.max(-k.maxY, Math.min(k.maxY, nv.oy*PHOTO.h)) / PHOTO.h;
+  veXem(); });
+cv.addEventListener("pointerup", () => { if (keo){ keo = null; const nv = nvChon(); if (nv) luuSau(nv); } });
+cv.addEventListener("wheel", e => { const nv = nvChon(); if (!nv?.anh || !trongAnh(toaDo(e))) return; e.preventDefault();
+  suaChon(n => n.zoom = Math.max(1, Math.min(3, (n.zoom||1) * (e.deltaY < 0 ? 1.06 : 1/1.06)))); $("#fZoom").value = nv.zoom; }, { passive:false });
+
+/* Thêm / xóa */
+$("#bThem").onclick = async () => { const nv = nvMoi(); ds.unshift(nv); await DB.luu(nv); $("#oTim").value = ""; chon(nv.id); $("#fTen").focus(); };
+$("#bXoa").onclick = async () => { const nv = nvChon(); if (!nv) return;
+  if (!confirm(`Xóa ${vietHoa(nv.ten) || "người này"} khỏi danh sách?`)) return;
+  await DB.xoa(nv.id); ds = ds.filter(n => n.id !== nv.id); tick.delete(nv.id); anhCache.delete(nv.id);
+  chonId = ds[0]?.id || null; dienForm(); veDs(); veXem(); };
+$("#oTim").oninput = veDs;
+$("#cTatCa").onchange = e => { tick.clear(); if (e.target.checked) ds.forEach(n => tick.add(n.id)); veDs(); };
+
+/* Nhập danh sách */
+function tachDong(line){
+  line = line.trim(); if (!line) return null;
+  let p;
+  if (line.includes("\t")) p = line.split("\t");
+  else if (line.includes(";")) p = line.split(";");
+  else if ((line.match(/,/g)||[]).length >= 1 && !/-/.test(line.split(",")[0]) && line.split(",").length <= 4) p = line.split(",");
+  else { const a = line.split(/\s*[-–]\s*/); p = [a[0], a[1] || "", a.slice(2).join("-")]; }
+  p = p.map(s => (s||"").trim().replace(/^"|"$/g,""));
+  if (/^(stt|họ|ho ten|họ và tên|họ tên)/i.test(p[0])) return null; // dòng tiêu đề
+  if (/^\d+$/.test(p[0]) && p.length >= 3) p = p.slice(1);        // bỏ cột STT
+  if (!p[0]) return null;
+  return { ten: p[0].replace(/\s+/g," "), chuc: p[1] || "Nhân Viên Bảo Vệ", ma: (p[2] || "").replace(/\s+/g,"").toUpperCase() };
+}
+function xemTruocNhap(){
+  const rows = $("#tNhap").value.split(/\r?\n/).map(tachDong).filter(Boolean);
+  const box = $("#kqNhap");
+  if (!rows.length){ box.innerHTML = "<i>Chưa có dòng nào hợp lệ.</i>"; return rows; }
+  box.innerHTML = `<b>${rows.length} người sẽ được thêm:</b><table></table>`;
+  const tb = box.querySelector("table");
+  rows.slice(0, 200).forEach(r => { const tr = tb.insertRow(); [vietHoa(r.ten), hoaDauTu(r.chuc), r.ma || "(tự tạo)"].forEach(t => tr.insertCell().textContent = t); });
+  return rows;
+}
+$("#bNhap").onclick = () => { $("#dNhap").showModal(); xemTruocNhap(); $("#tNhap").focus(); };
+$("#tNhap").oninput = xemTruocNhap;
+$("#bMoFileDs").onclick = () => $("#fileDs").click();
+$("#fileDs").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  let t = await f.text(); if (t.includes("�")) t = new TextDecoder("windows-1258").decode(await f.arrayBuffer());
+  $("#tNhap").value = t; xemTruocNhap(); };
+$("#bXacNhanNhap").onclick = async () => {
+  const rows = xemTruocNhap(); if (!rows.length) return;
+  let dau = null;
+  for (const r of rows){
+    const cu = r.ma && ds.find(n => (n.ma||"").toUpperCase() === r.ma);
+    if (cu){ cu.ten = r.ten; cu.chuc = r.chuc; await DB.luu(cu); dau ||= cu.id; continue; } // cùng mã → cập nhật
+    const nv = nvMoi({ ten:r.ten, chuc:r.chuc, ma:r.ma }); if (!nv.ma) nv.ma = taoMa(nv.ten);
+    ds.unshift(nv); await DB.luu(nv); dau ||= nv.id;
+  }
+  $("#tNhap").value = ""; $("#dNhap").close(); chon(dau);
+  toast(`Đã thêm ${rows.length} người. Tiếp theo: bấm "Ảnh hàng loạt" để gắn ảnh.`, 4000);
+};
+
+/* Ảnh hàng loạt: ghép theo tên file chứa mã số hoặc họ tên */
+$("#bAnhLoat").onclick = () => { if (!ds.length){ toast("Nhập danh sách trước, rồi mới gắn ảnh hàng loạt"); return; }
+  alert("Chọn nhiều ảnh cùng lúc. Đặt tên file theo MÃ SỐ (VD: SS-NTMD-9718.jpg) hoặc theo HỌ TÊN (VD: Nguyen Trieu Minh Doan.jpg) để app tự ghép đúng người.");
+  $("#fileAnhLoat").click(); };
+$("#fileAnhLoat").onchange = async e => {
+  const files = [...e.target.files]; e.target.value = ""; if (!files.length) return;
+  let ok = 0; const khong = [];
+  toast(`Đang xử lý ${files.length} ảnh…`, 60000);
+  for (const f of files){
+    const tf = chuan(f.name.replace(/\.[^.]+$/, ""));
+    let nv = ds.find(n => n.ma && tf.includes(chuan(n.ma)));
+    if (!nv){ const hop = ds.filter(n => n.ten && chuan(n.ten) && (tf === chuan(n.ten) || tf.includes(chuan(n.ten)))); if (hop.length === 1) nv = hop[0]; }
+    if (!nv){ khong.push(f.name); continue; }
+    await datAnh(nv, f); ok++;
+  }
+  veDs(); dienForm(); veXem();
+  toast(`Đã gắn ${ok}/${files.length} ảnh.` + (khong.length ? ` Không khớp: ${khong.slice(0,5).join(", ")}${khong.length>5?"…":""}` : ""), 7000);
+};
+
+/* Xuất */
+function dsXuat(){ return tick.size ? ds.filter(n => tick.has(n.id)) : ds.slice(); }
+function canhBaoThieu(list){
+  const thieu = list.filter(n => !n.anh || !(n.ma||"").trim() || !n.ten.trim());
+  return !thieu.length || confirm(`${thieu.length} thẻ còn thiếu ảnh / tên / mã (VD: ${vietHoa(thieu[0].ten) || "(chưa có tên)"}). Vẫn tiếp tục?`);
+}
+$("#bTaiMot").onclick = async () => { const nv = nvChon(); if (!nv) return; taiXuong(await pngCua(nv, +cai.doNet), tenFile(nv)); };
+$("#bZip").onclick = async () => {
+  const list = dsXuat(); if (!list.length || !canhBaoThieu(list)) return;
+  const files = [];
+  for (let i=0;i<list.length;i++){ toast(`Đang tạo thẻ ${i+1}/${list.length}…`, 60000); files.push({ ten:tenFile(list[i]), blob: await pngCua(list[i], +cai.doNet) }); }
+  const ngay = new Date().toISOString().slice(0,10);
+  taiXuong(await taoZip(files), `the-ten-sekin-${ngay}-${files.length}-the.zip`);
+  toast(`Đã tạo ${files.length} thẻ.`);
+};
+$("#bIn").onclick = async () => {
+  const list = dsXuat(); if (!list.length || !canhBaoThieu(list)) return;
+  const vung = $("#inTrang"); vung.innerHTML = "";
+  let to;
+  for (let i=0;i<list.length;i++){
+    toast(`Đang chuẩn bị bản in ${i+1}/${list.length}…`, 60000);
+    if (i % 10 === 0){ to = document.createElement("div"); to.className = "to"; vung.appendChild(to); }
+    const im = document.createElement("img"); im.src = URL.createObjectURL(await pngCua(list[i], 2)); to.appendChild(im);
+    await im.decode();
+  }
+  toast(`In ${list.length} thẻ: chọn khổ A4, tỉ lệ 100% (không "vừa trang"). Muốn file PDF thì chọn máy in "Lưu dưới dạng PDF".`, 6000);
+  setTimeout(() => window.print(), 300);
+};
+
+/* Sao lưu / khôi phục */
+$("#bSaoLuu").onclick = () => {
+  const blob = new Blob([JSON.stringify({ app:"sekin-the-ten", ban:1, cai, ds }, null, 0)], { type:"application/json" });
+  taiXuong(blob, `sao-luu-the-ten-sekin-${new Date().toISOString().slice(0,10)}.json`);
+};
+$("#bKhoiPhuc").onclick = () => $("#fileKhoiPhuc").click();
+$("#fileKhoiPhuc").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try{
+    const d = JSON.parse(await f.text()); if (d.app !== "sekin-the-ten") throw 0;
+    let them = 0, sua = 0;
+    for (const nv of d.ds){ const i = ds.findIndex(n => n.id === nv.id); if (i >= 0){ ds[i] = nv; sua++; } else { ds.push(nv); them++; } await DB.luu(nv); }
+    if (d.cai){ cai = Object.assign({}, MAC_DINH, d.cai); luuCai(); }
+    ds.sort((a,b) => b.tao - a.tao); chon(chonId || ds[0]?.id); toast(`Khôi phục xong: thêm ${them}, cập nhật ${sua} người.`);
+  } catch { alert("File này không phải file sao lưu của app làm thẻ SEKIN."); }
+};
+
+/* Cài đặt */
+const oCai = { congTy:"#sCongTy", web:"#sWeb", khauHieu:"#sKhauHieu", nhanMa:"#sNhanMa", dauMa:"#sDauMa", doNet:"#sDoNet" };
+function dienCai(){ for (const k in oCai) $(oCai[k]).value = cai[k]; }
+for (const k in oCai) $(oCai[k]).addEventListener("input", e => { cai[k] = e.target.value; luuCai(); veXem(); });
+$("#bCaiDat").onclick = () => { dienCai(); $("#dCaiDat").showModal(); };
+$("#bMacDinh").onclick = () => { cai = Object.assign({}, MAC_DINH); luuCai(); dienCai(); veXem(); };
+document.querySelectorAll("[data-dong]").forEach(b => b.onclick = () => b.closest("dialog").close());
+
+/* ====== Khởi động ====== */
+(async () => {
+  [img.logo, img.sekin, img.security] = await Promise.all([taiAnh(SRC.logo), taiAnh(SRC.sekin), taiAnh(SRC.security)]);
+  cv.width = W * 2; cv.height = H * 2; // xem trước nét
+  try { await Promise.race([
+    Promise.all(["300","500","600","italic 300","italic 600"].map(w => document.fonts.load(`${w} 20px 'Be Vietnam Pro'`, "ẠĂÂĐÊÔƠƯ"))),
+    new Promise(r => setTimeout(r, 2500)) ]); } catch {}
+  ds = (await DB.tatCa()).sort((a,b) => b.tao - a.tao);
+  chonId = ds[0]?.id || null;
+  dienForm(); veDs(); veXem();
+  document.fonts.addEventListener?.("loadingdone", veXem);
+})();
+</script>
+</body>
+</html>
