@@ -101,10 +101,10 @@
     .app,dialog,.toast{display:none!important}
     #inTrang{display:block}
     /* Mỗi trang A4: lưới 2×4 thẻ (225mm) cách mép trên 36mm, cách mép dưới ~36mm; cộng độ dịch trong Cài đặt */
-    .to{width:210mm;height:296mm;box-sizing:border-box;padding-top:calc(36mm + var(--dich,0mm));overflow:hidden;break-after:page}
+    .to{width:210mm;height:296mm;box-sizing:border-box;padding-top:calc(var(--tren) + var(--dich,0mm));overflow:hidden;break-after:page}
     .to:last-child{break-after:auto}
-    .luoi{width:174.2mm;margin:0 auto;display:grid;grid-template-columns:repeat(2,85.6mm);grid-auto-rows:54mm;gap:3mm}
-    .to img{width:85.6mm;height:54mm;display:block;outline:.2mm dashed #bbb}
+    .luoi{width:max-content;margin:0 auto;display:grid;grid-template-columns:repeat(var(--cot),var(--rong));grid-auto-rows:var(--cao);gap:3mm}
+    .to img{width:var(--rong);height:var(--cao);display:block;object-fit:contain;outline:.2mm dashed #bbb}
   }
 </style>
 </head>
@@ -144,7 +144,7 @@
       <button class="btn chinh" id="bTaiMot">⬇ Tải PNG thẻ này</button>
       <button class="btn chinh" id="bChiaSe" hidden>📤 Gửi Zalo / chia sẻ</button>
       <button class="btn" id="bZip">⬇ Tải PNG hàng loạt (ZIP)</button>
-      <button class="btn" id="bIn">🖨 In / lưu PDF (A4, 8 thẻ/trang)</button>
+      <button class="btn" id="bIn">🖨 In / lưu PDF (A4)</button>
       <span class="sp" style="flex:1"></span>
       <button class="btn nguy" id="bXoa">Xóa người này</button>
     </div>
@@ -224,6 +224,10 @@
       <span>Khẩu hiệu</span><input type="text" id="sKhauHieu">
       <span>Chữ trước mã</span><input type="text" id="sNhanMa">
       <span>Đầu mã tự tạo</span><input type="text" id="sDauMa">
+      <span>Cỡ thẻ khi in (mm)</span>
+      <span class="hang"><input type="number" id="sRongIn" step="0.5" min="40" max="190" style="width:80px;padding:8px;border:1px solid var(--vien);border-radius:7px"> ×
+        <input type="number" id="sCaoIn" step="0.5" min="30" max="120" style="width:80px;padding:8px;border:1px solid var(--vien);border-radius:7px">
+        <span style="font-size:12px;color:var(--mo)">rộng × cao. Mặc định 95×55 = vừa vỏ đựng thẻ 10×6cm.</span></span>
       <span>Dịch bản in (mm)</span>
       <span class="hang"><input type="number" id="sDichIn" step="1" min="-30" max="30" style="width:90px;padding:8px;border:1px solid var(--vien);border-radius:7px">
         <span style="font-size:12px;color:var(--mo)">số dương = xuống dưới, âm = lên trên. Dùng khi máy in bị lệch, mất mép thẻ.</span></span>
@@ -248,7 +252,7 @@ const SRC = { logo:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABZIAAAJGCAYAAA
 const W = 1016, H = 638;
 const FONT = "'Bai Jamjuree','Segoe UI',sans-serif";
 const MAC_DINH = { congTy:"CÔNG TY CP DỊCH VỤ BẢO VỆ SEKIN", web:"https://sekin.vn", khauHieu:"Trách Nhiệm - Đoàn Kết - Tận Tâm",
-                   nhanMa:"MS:", dauMa:"SS", doNet:"2", dichIn:"0" };
+                   nhanMa:"MS:", dauMa:"SS", doNet:"2", dichIn:"0", rongIn:"95", caoIn:"55" };
 const PHOTO = { x:109, y:172, w:187, h:254 };
 
 const $ = s => document.querySelector(s);
@@ -336,13 +340,15 @@ function khungAnh(im, nv){
   const oy = Math.max(-maxY, Math.min(maxY, (nv.oy||0) * PHOTO.h));
   return { dx: PHOTO.x + PHOTO.w/2 - dw/2 + ox, dy: PHOTO.y + PHOTO.h/2 - dh/2 + oy, dw, dh, maxX, maxY };
 }
-async function veThe(ctx, nv, S=1){
+async function veThe(ctx, nv, S=1, them=0){
+  // them: nới thẻ rộng thêm (px theo thiết kế) cho khớp khổ in, nền/đường kẻ/chân thẻ kéo dài, nội dung giữ nguyên ở giữa
   // Số đo lấy từ file Photoshop "Thẻ Tên.psd" (1016×638, font Bai Jamjuree)
   const anh = await anhCua(nv);
   const DEN = "#1B1B1B", NAU = "#41322A", CAM = "#F57920";
-  ctx.setTransform(S,0,0,S,0,0);
-  ctx.clearRect(0,0,W,H);
-  ctx.fillStyle = "#fff"; ctx.fillRect(0,0,W,H);
+  ctx.setTransform(S,0,0,S,S*them/2,0);
+  const X0 = -them/2, WR = W + them;
+  ctx.clearRect(X0,0,WR,H);
+  ctx.fillStyle = "#fff"; ctx.fillRect(X0,0,WR,H);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   ctx.textBaseline = "alphabetic";
 
@@ -354,7 +360,7 @@ async function veThe(ctx, nv, S=1){
   ctx.fillStyle = DEN; ctx.textAlign = "left";
   vuaChu(ctx, cai.congTy, 700, 29.2, W - 403 - 30);
   ctx.fillText(cai.congTy, 403, 80);
-  ctx.fillStyle = "#939393"; ctx.fillRect(0, 124, W, 1);
+  ctx.fillStyle = "#939393"; ctx.fillRect(X0, 124, WR, 1);
 
   // Ảnh
   if (anh){
@@ -408,8 +414,8 @@ async function veThe(ctx, nv, S=1){
   }
 
   // Chân thẻ
-  ctx.fillStyle = "#939393"; ctx.fillRect(0, 541, W, 4);
-  ctx.fillStyle = "#D9782D"; ctx.fillRect(0, 545, W, H - 545);
+  ctx.fillStyle = "#939393"; ctx.fillRect(X0, 541, WR, 4);
+  ctx.fillStyle = "#D9782D"; ctx.fillRect(X0, 545, WR, H - 545);
   ctx.fillStyle = DEN; ctx.textAlign = "left";
   vuaChu(ctx, cai.web, 300, 20.8, 270, "italic"); ctx.fillText(cai.web, 133, 603);
   ctx.textAlign = "center";
@@ -417,9 +423,9 @@ async function veThe(ctx, nv, S=1){
   ctx.textAlign = "left";
 }
 
-async function pngCua(nv, S){
-  const c = document.createElement("canvas"); c.width = W*S; c.height = H*S;
-  await veThe(c.getContext("2d"), nv, S);
+async function pngCua(nv, S, them=0){
+  const c = document.createElement("canvas"); c.width = Math.round((W+them)*S); c.height = H*S;
+  await veThe(c.getContext("2d"), nv, S, them);
   return new Promise(ok => c.toBlob(ok, "image/png"));
 }
 function tenFile(nv){
@@ -652,15 +658,23 @@ $("#bZip").onclick = async () => {
 $("#bIn").onclick = async () => {
   const list = dsXuat(); if (!list.length || !canhBaoThieu(list)) return;
   const vung = $("#inTrang"); vung.innerHTML = "";
-  vung.style.setProperty("--dich", `${Math.max(-30, Math.min(30, +cai.dichIn || 0))}mm`);
+  const rong = Math.max(40, Math.min(190, +cai.rongIn || 95)), cao = Math.max(30, Math.min(120, +cai.caoIn || 55)), KE = 3;
+  const cot = Math.max(1, Math.floor((210 - 16 + KE) / (rong + KE)));   // chừa ≥8mm hai bên
+  const hang = Math.max(1, Math.floor((297 - 30 + KE) / (cao + KE)));   // chừa ≥15mm trên/dưới
+  const moiTrang = cot * hang, cao_luoi = hang * cao + (hang - 1) * KE;
+  const them = Math.max(0, Math.round(H * rong / cao - W));               // nới ngang cho đúng tỉ lệ, không kéo méo
+  const st = vung.style;
+  st.setProperty("--dich", `${Math.max(-30, Math.min(30, +cai.dichIn || 0))}mm`);
+  st.setProperty("--rong", `${rong}mm`); st.setProperty("--cao", `${cao}mm`); st.setProperty("--cot", cot);
+  st.setProperty("--tren", `${Math.max(8, (297 - cao_luoi) / 2)}mm`);
   let luoi;
   for (let i=0;i<list.length;i++){
     toast(`Đang chuẩn bị bản in ${i+1}/${list.length}…`, 60000);
-    if (i % 8 === 0){ const to = document.createElement("div"); to.className = "to"; luoi = document.createElement("div"); luoi.className = "luoi"; to.appendChild(luoi); vung.appendChild(to); }
-    const im = document.createElement("img"); im.src = URL.createObjectURL(await pngCua(list[i], 2)); luoi.appendChild(im);
+    if (i % moiTrang === 0){ const to = document.createElement("div"); to.className = "to"; luoi = document.createElement("div"); luoi.className = "luoi"; to.appendChild(luoi); vung.appendChild(to); }
+    const im = document.createElement("img"); im.src = URL.createObjectURL(await pngCua(list[i], 2, them)); luoi.appendChild(im);
     await im.decode();
   }
-  toast(`In ${list.length} thẻ: chọn khổ A4, Lề: Mặc định hoặc Không có, Tỉ lệ: Mặc định/100% (không "vừa trang"). Muốn file PDF thì chọn máy in "Lưu dưới dạng PDF".`, 6000);
+  toast(`In ${list.length} thẻ cỡ ${rong}×${cao}mm, ${moiTrang} thẻ/trang: chọn khổ A4, Lề: Mặc định hoặc Không có, Tỉ lệ: Mặc định/100% (không "vừa trang"). Muốn file PDF thì chọn máy in "Lưu dưới dạng PDF".`, 6000);
   setTimeout(() => window.print(), 300);
 };
 
@@ -681,7 +695,7 @@ $("#fileKhoiPhuc").onchange = async e => { const f = e.target.files[0]; e.target
 };
 
 /* Cài đặt */
-const oCai = { congTy:"#sCongTy", web:"#sWeb", khauHieu:"#sKhauHieu", nhanMa:"#sNhanMa", dauMa:"#sDauMa", doNet:"#sDoNet", dichIn:"#sDichIn" };
+const oCai = { congTy:"#sCongTy", web:"#sWeb", khauHieu:"#sKhauHieu", nhanMa:"#sNhanMa", dauMa:"#sDauMa", doNet:"#sDoNet", dichIn:"#sDichIn", rongIn:"#sRongIn", caoIn:"#sCaoIn" };
 function dienCai(){ for (const k in oCai) $(oCai[k]).value = cai[k]; }
 for (const k in oCai) $(oCai[k]).addEventListener("input", e => { cai[k] = e.target.value; luuCai(); veXem(); });
 $("#bCaiDat").onclick = () => { dienCai(); $("#dCaiDat").showModal(); };
