@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B2B2B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Thẻ tên SEKIN">
 <title>Làm thẻ tên SEKIN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,6 +19,7 @@
     --font:'Be Vietnam Pro','Segoe UI',system-ui,sans-serif;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   html,body{margin:0;height:100%}
   body{font-family:var(--font);background:var(--nen);color:var(--chu);font-size:14px}
   button,input,select,textarea{font:inherit}
@@ -53,8 +60,12 @@
     header{grid-column:1;padding:10px 12px;flex-wrap:wrap} header h1{font-size:15px} header .so{display:none}
     aside{border-right:none;border-bottom:1px solid var(--vien)} .ds{max-height:38vh}
     main{overflow:visible;padding:12px} .khung{min-width:0} .xem,.form{padding:12px}
+    .thanhcu .btn{flex:1 1 45%;justify-content:center} .thanhcu .sp{display:none}
+    .btn{padding:9px 12px} .dlg .cai{grid-template-columns:1fr}
   }
   .xem{background:#fff;border:1px solid var(--vien);border-radius:12px;padding:16px}
+  .dt{display:none!important}
+  @media (pointer:coarse){ .dt{display:flex!important} .goiy.dt{display:block!important} .may{display:none!important} .xem canvas{touch-action:none} }
   .xem canvas{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.12);background:#fff}
   .xem .goiy{font-size:12px;color:var(--mo);margin-top:10px}
   .form{background:#fff;border:1px solid var(--vien);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -102,6 +113,7 @@
     <h1>Làm thẻ tên nhân viên</h1>
     <span class="sp"></span>
     <span class="so" id="soNguoi"></span>
+    <button class="btn chinh" id="bCaiApp" hidden>📲 Cài vào máy</button>
     <button class="btn toi" id="bCaiDat">⚙ Cài đặt thẻ</button>
   </header>
 
@@ -128,6 +140,7 @@
   <main>
     <div class="thanhcu">
       <button class="btn chinh" id="bTaiMot">⬇ Tải PNG thẻ này</button>
+      <button class="btn chinh" id="bChiaSe" hidden>📤 Gửi Zalo / chia sẻ</button>
       <button class="btn" id="bZip">⬇ Tải PNG hàng loạt (ZIP)</button>
       <button class="btn" id="bIn">🖨 In / lưu PDF (A4, 10 thẻ/trang)</button>
       <span class="sp" style="flex:1"></span>
@@ -142,7 +155,8 @@
     <div class="khung" id="vungSua">
       <div class="xem">
         <canvas id="cv" width="1016" height="638"></canvas>
-        <div class="goiy">Kéo ảnh trên thẻ để căn vị trí · lăn chuột trên ảnh để phóng to/thu nhỏ · Ctrl+V để dán ảnh vừa chụp/copy</div>
+        <div class="goiy may">Kéo ảnh trên thẻ để căn vị trí · lăn chuột trên ảnh để phóng to/thu nhỏ · Ctrl+V để dán ảnh vừa chụp/copy</div>
+        <div class="goiy dt">Dùng ngón tay kéo ảnh trên thẻ để căn vị trí · kéo thanh "Phóng to ảnh" để chỉnh cỡ</div>
       </div>
       <div class="form">
         <label>Họ và tên
@@ -160,6 +174,7 @@
           <button class="btn" id="bTaoMa" title="Tạo mã theo chữ cái đầu của tên + 4 số">Tự tạo</button></span>
           <span class="canhbao" id="cbMa"></span>
         </label>
+        <div class="hang dt"><button class="btn chinh" id="bChup" style="flex:1;justify-content:center">📷 Chụp ảnh</button></div>
         <div class="anhbox" id="oAnh">Bấm để chọn ảnh, hoặc kéo thả ảnh vào đây</div>
         <label>Phóng to ảnh
           <input type="range" id="fZoom" min="1" max="3" step="0.01" value="1">
@@ -176,6 +191,7 @@
 <div id="inTrang"></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="fileAnh" accept="image/*" hidden>
+<input type="file" id="fileChup" accept="image/*" capture="environment" hidden>
 <input type="file" id="fileAnhLoat" accept="image/*" multiple hidden>
 <input type="file" id="fileKhoiPhuc" accept=".json,application/json" hidden>
 <input type="file" id="fileDs" accept=".csv,.txt,text/plain,text/csv" hidden>
@@ -504,6 +520,8 @@ async function datAnh(nv, file){
   await DB.luu(nv);
 }
 $("#oAnh").onclick = () => $("#fileAnh").click();
+$("#bChup").onclick = () => $("#fileChup").click();
+$("#fileChup").onchange = e => $("#fileAnh").onchange(e);
 $("#fileAnh").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; const nv = nvChon(); if (!f || !nv) return;
   await datAnh(nv, f); dienForm(); veDs(); veXem(); };
 for (const el of [$("#oAnh"), cv]){
@@ -612,6 +630,12 @@ function canhBaoThieu(list){
   return !thieu.length || confirm(`${thieu.length} thẻ còn thiếu ảnh / tên / mã (VD: ${vietHoa(thieu[0].ten) || "(chưa có tên)"}). Vẫn tiếp tục?`);
 }
 $("#bTaiMot").onclick = async () => { const nv = nvChon(); if (!nv) return; taiXuong(await pngCua(nv, +cai.doNet), tenFile(nv)); };
+/* Điện thoại: gửi thẳng ảnh thẻ qua Zalo / Messenger… bằng bảng chia sẻ của máy */
+const coChiaSe = (() => { try { return !!navigator.canShare && navigator.canShare({ files:[new File([""], "a.png", { type:"image/png" })] }); } catch { return false; } })();
+$("#bChiaSe").hidden = !coChiaSe;
+$("#bChiaSe").onclick = async () => { const nv = nvChon(); if (!nv) return;
+  const f = new File([await pngCua(nv, +cai.doNet)], tenFile(nv), { type:"image/png" });
+  try { await navigator.share({ files:[f], title: tenFile(nv) }); } catch (e) { if (e.name !== "AbortError") taiXuong(f, f.name); } };
 $("#bZip").onclick = async () => {
   const list = dsXuat(); if (!list.length || !canhBaoThieu(list)) return;
   const files = [];
@@ -670,6 +694,19 @@ document.querySelectorAll("[data-dong]").forEach(b => b.onclick = () => b.closes
   dienForm(); veDs(); veXem();
   document.fonts.addEventListener?.("loadingdone", veXem);
 })();
+
+/* ====== Cài thành app trên điện thoại (PWA) ====== */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+let loiMoiCai = null;
+const daCai = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+const laIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); loiMoiCai = e; $("#bCaiApp").hidden = false; });
+if (!daCai && laIOS && location.protocol.startsWith("http")) $("#bCaiApp").hidden = false;
+$("#bCaiApp").onclick = async () => {
+  if (loiMoiCai){ loiMoiCai.prompt(); const r = await loiMoiCai.userChoice; if (r.outcome === "accepted") $("#bCaiApp").hidden = true; loiMoiCai = null; return; }
+  alert("Trên iPhone: mở link này bằng Safari → bấm nút Chia sẻ (ô vuông có mũi tên lên) → chọn \"Thêm vào MH chính\".");
+};
+addEventListener("appinstalled", () => { $("#bCaiApp").hidden = true; toast("Đã cài app Thẻ tên SEKIN ra màn hình chính"); });
 </script>
 </body>
 </html>
