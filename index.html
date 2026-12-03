@@ -227,7 +227,7 @@
       <span>Cỡ thẻ khi in (mm)</span>
       <span class="hang"><input type="number" id="sRongIn" step="0.5" min="40" max="190" style="width:80px;padding:8px;border:1px solid var(--vien);border-radius:7px"> ×
         <input type="number" id="sCaoIn" step="0.5" min="30" max="120" style="width:80px;padding:8px;border:1px solid var(--vien);border-radius:7px">
-        <span style="font-size:12px;color:var(--mo)">rộng × cao. Mặc định 90×50: ép plastic xong vừa vỏ đựng 10×6cm.</span></span>
+        <span style="font-size:12px;color:var(--mo)">rộng × cao. Mặc định 80×40: mỗi cạnh nhỏ hơn vỏ đựng 10×6cm 1cm, chừa chỗ ép plastic.</span></span>
       <span>Dịch bản in (mm)</span>
       <span class="hang"><input type="number" id="sDichIn" step="1" min="-30" max="30" style="width:90px;padding:8px;border:1px solid var(--vien);border-radius:7px">
         <span style="font-size:12px;color:var(--mo)">số dương = xuống dưới, âm = lên trên. Dùng khi máy in bị lệch, mất mép thẻ.</span></span>
@@ -252,7 +252,7 @@ const SRC = { logo:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABZIAAAJGCAYAAA
 const W = 1016, H = 638;
 const FONT = "'Bai Jamjuree','Segoe UI',sans-serif";
 const MAC_DINH = { congTy:"CÔNG TY CP DỊCH VỤ BẢO VỆ SEKIN", web:"https://sekin.vn", khauHieu:"Trách Nhiệm - Đoàn Kết - Tận Tâm",
-                   nhanMa:"MS:", dauMa:"SS", doNet:"2", dichIn:"0", rongIn:"90", caoIn:"50" };
+                   nhanMa:"MS:", dauMa:"SS", doNet:"2", dichIn:"0", rongIn:"80", caoIn:"40" };
 const PHOTO = { x:109, y:172, w:187, h:254 };
 
 const $ = s => document.querySelector(s);
@@ -261,7 +261,7 @@ function taiAnh(src){ return new Promise((ok,loi)=>{ const i=new Image(); i.onlo
 
 /* ====== Cài đặt ====== */
 let cai = Object.assign({}, MAC_DINH, JSON.parse(localStorage.getItem("sekin-cai") || "{}"));
-if (cai.rongIn === "95" && cai.caoIn === "55"){ cai.rongIn = "90"; cai.caoIn = "50"; } // cỡ mặc định cũ → cỡ mới (chừa chỗ ép plastic)
+if ((cai.rongIn === "95" && cai.caoIn === "55") || (cai.rongIn === "90" && cai.caoIn === "50")){ cai.rongIn = "80"; cai.caoIn = "40"; } // cỡ mặc định cũ → cỡ mới (mỗi cạnh nhỏ hơn vỏ 10×6cm 1cm, chừa chỗ ép plastic)
 function luuCai(){ localStorage.setItem("sekin-cai", JSON.stringify(cai)); }
 
 /* ====== Lưu trữ IndexedDB ====== */
@@ -659,7 +659,7 @@ $("#bZip").onclick = async () => {
 $("#bIn").onclick = async () => {
   const list = dsXuat(); if (!list.length || !canhBaoThieu(list)) return;
   const vung = $("#inTrang"); vung.innerHTML = "";
-  const rong = Math.max(40, Math.min(190, +cai.rongIn || 90)), cao = Math.max(30, Math.min(120, +cai.caoIn || 50)), KE = 3;
+  const rong = Math.max(40, Math.min(190, +cai.rongIn || 80)), cao = Math.max(30, Math.min(120, +cai.caoIn || 40)), KE = 3;
   const cot = Math.max(1, Math.floor((210 - 16 + KE) / (rong + KE)));   // chừa ≥8mm hai bên
   const hang = Math.max(1, Math.floor((297 - 50 + KE) / (cao + KE)));   // chừa ≥25mm trên/dưới (máy in hay mất mép trên)
   const moiTrang = cot * hang, cao_luoi = hang * cao + (hang - 1) * KE;
